@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中四化學互動教室 · 元素奇遇</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f5f9ff 0%, #e9f0fa 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 20px 40px rgba(0,20,50,0.15), 0 4px 12px rgba(0,0,0,0.05);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        /* 專業 header */
+        .header {
+            background: #0b2b44;
+            background: linear-gradient(135deg, #103a58, #062135);
+            padding: 20px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            border-bottom: 4px solid #ffb74d;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .logo-icon {
+            background: #ffb74d;
+            width: 48px;
+            height: 48px;
+            border-radius: 24px 8px 24px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: #0b2b44;
+            box-shadow: 0 6px 0 #b46f1a;
+        }
+        .header h1 {
+            font-weight: 500;
+            font-size: 1.9rem;
+            letter-spacing: 1px;
+        }
+        .lang-toggle {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 60px;
+            padding: 8px 18px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(4px);
+            transition: 0.2s;
+        }
+        .lang-toggle:hover {
+            background: #ffb74d;
+            color: #062135;
+            border-color: #ffb74d;
+        }
+        .lang-toggle span {
+            font-size: 1.4rem;
+        }
+        /* 分頁tab */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            background: #e2eaf3;
+            padding: 8px 24px 0 24px;
+            gap: 6px;
+            border-bottom: 2px solid #b0c7db;
+        }
+        .tab-btn {
+            padding: 14px 22px;
+            border: none;
+            background: #cfddee;
+            border-radius: 28px 28px 0 0;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #1e3b5a;
+            cursor: pointer;
+            transition: 0.15s;
+            border: 1px solid #b0c7db;
+            border-bottom: none;
+            margin-bottom: -2px;
+        }
+        .tab-btn.active {
+            background: white;
+            color: #0b2b44;
+            border-bottom: 3px solid #ffb74d;
+            transform: translateY(-2px);
+            box-shadow: 0 -6px 12px rgba(0,0,0,0.04);
+        }
+        .tab-btn i {
+            margin-right: 8px;
+        }
+        /* 主要內容 */
+        .content-pane {
+            padding: 36px 40px;
+            background: white;
+        }
+        .chapter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 28px;
+            align-items: start;
+        }
+        /* 卡片風格 — 不同顏色區塊 */
+        .card {
+            border-radius: 32px;
+            padding: 24px 24px 28px 24px;
+            box-shadow: 0 12px 24px -12px rgba(0,32,64,0.2);
+            transition: 0.25s ease;
+            border: 1px solid rgba(255,255,255,0.6);
+            backdrop-filter: blur(2px);
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 22px 30px -10px #0b2b4450;
+        }
+        /* 概念區塊 */
+        .concept {
+            background: #e3f2fd;   /* 淺藍 */
+            border-left: 8px solid #1976d2;
+        }
+        .equation {
+            background: #fff3e0;   /* 淡橙 */
+            border-left: 8px solid #f57c00;
+        }
+        .funfact {
+            background: #e8f5e9;   /* 淺綠 */
+            border-left: 8px solid #388e3c;
+        }
+        .card h3 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .card h3 span {
+            font-size: 2rem;
+        }
+        .card p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #1f2a3a;
+            margin-bottom: 16px;
+        }
+        .chem-example {
+            background: #0000000c;
+            padding: 14px 18px;
+            border-radius: 20px;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            border: 1px dashed #64748b;
+            margin: 15px 0;
+        }
+        .img-placeholder {
+            background: #d9e2ef;
+            border-radius: 20px;
+            padding: 18px;
+            text-align: center;
+            margin: 18px 0 8px 0;
+            font-size: 0.95rem;
+            color: #334e68;
+            border: 2px solid white;
+            box-shadow: inset 0 2px 8px #b0c7db;
+        }
+        .img-placeholder i {
+            font-size: 3.5rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .small-note {
+            background: #f4f9ff;
+            border-radius: 16px;
+            padding: 12px 16px;
+            font-weight: 500;
+        }
+        .footer-note {
+            margin-top: 30px;
+            background: #f0f6fe;
+            border-radius: 28px;
+            padding: 20px 32px;
+            font-size: 1rem;
+            color: #1d3557;
+            text-align: center;
+            border: 1px solid #cdddec;
+        }
+        .emoji-big {
+            font-size: 2.5rem;
+            line-height: 1;
+        }
+        .lang-content {
+            transition: 0.1s;
+        }
+        /* 隱藏英文的原始內容只用於切換 */
+        [data-lang="en"] .zh, [data-lang="zh"] .en {
+            display: none;
+        }
+        .en {
+            color: #1e3a5f;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="app">
+    <!-- 標題列 + 語言切換 -->
+    <div class="header">
+        <div class="logo-area">
+            <div class="logo-icon">⚛️</div>
+            <h1 class="zh">🧪 中四化學 · 元素奇遇</h1>
+            <h1 class="en" style="display:none;">🧪 F4 Chemistry · Element Quest</h1>
+        </div>
+        <div class="lang-toggle" id="langToggle">
+            <span>🌐</span> English / 中文
+        </div>
+    </div>
+
+    <!-- 分頁 (8個主要章節) -->
+    <div class="tabs" id="tabContainer">
+        <button class="tab-btn active" data-chapter="ch5">🔬 5. 原子結構</button>
+        <button class="tab-btn" data-chapter="ch6">📊 6. 周期表</button>
+        <button class="tab-btn" data-chapter="ch7">⚡ 7. 金屬/離子鍵</button>
+        <button class="tab-btn" data-chapter="ch8">🔗 8. 共價鍵</button>
+        <button class="tab-btn" data-chapter="ch9">🧱 9. 物質結構</button>
+        <button class="tab-btn" data-chapter="ch10">⛏️ 10. 金屬提取</button>
+        <button class="tab-btn" data-chapter="ch11">🔥 11. 金屬活性</button>
+        <button class="tab-btn" data-chapter="ch12">⚖️ 12. 反應質量</button>
+        <!-- 剩餘章節可擴充 先放八個核心 -->
+    </div>
+
+    <!-- 動態內容區塊 (根據分頁切換) -->
+    <div class="content-pane" id="chapterContent">
+        <!-- 這裡會由JavaScript動態載入對應章節的HTML結構 -->
+    </div>
+
+    <!-- 底部趣味小提醒 -->
+    <div class="footer-note" id="funFooter">
+        <span class="zh">⭐ 每日化學小挑戰：今天你認識了一個新元素嗎？</span>
+        <span class="en" style="display:none;">⭐ Daily Chem Challenge: Have you met a new element today?</span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- 語言狀態 ----------
+        let currentLang = 'zh';          // 'zh' 或 'en'
+        const langToggle = document.getElementById('langToggle');
+        const footer = document.getElementById('funFooter');
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.getElementById('app').setAttribute('data-lang', lang);
+            // 顯示/隱藏所有帶 .zh .en 的元素
+            document.querySelectorAll('.zh').forEach(el => el.style.display = (lang === 'zh') ? 'block' : 'none');
+            document.querySelectorAll('.en').forEach(el => el.style.display = (lang === 'en') ? 'block' : 'none');
+            // footer 內有獨立 .zh .en
+        }
+
+        langToggle.addEventListener('click', () => {
+            const newLang = currentLang === 'zh' ? 'en' : 'zh';
+            setLanguage(newLang);
+            renderCurrentChapter(); // 重新渲染以更新內容中的語言細節
+        });
+
+        // ---------- 分頁切換 ----------
+        const tabs = document.querySelectorAll('.tab-btn');
+        let currentChapter = 'ch5';
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentChapter = tab.getAttribute('data-chapter');
+                renderCurrentChapter();
+            });
+        });
+
+        // ---------- 各章節詳細內容 (中英雙語) ----------
+        function getChapterContent(chapter) {
+            // 依照章節傳回包含中英文的物件陣列，每個卡片會自動用語言切換
+            // 結構: { titleZh, titleEn, type, conceptZh, conceptEn, equationZh, equationEn, funZh, funEn, imgIcon, imgDescZh, imgDescEn ...}
+            // 簡化: 直接用HTML字串建構，但保留語言切換類別 .zh .en
+            const lang = currentLang;  // 但內部仍需標記兩種語文
+
+            // 輔助: 產生帶有 zh/en 區塊的卡片
+            const makeCard = (titleZh, titleEn, typeClass, icon, contentZh, contentEn, eqZh = '', eqEn = '', imgIcon = '🧪', imgDescZh = '', imgDescEn = '') => {
+                const eqSection = (eqZh || eqEn) ? `
+                    <div class="chem-example">
+                        <span class="zh">${eqZh}</span>
+                        <span class="en" style="display:none;">${eqEn}</span>
+                    </div>
+                ` : '';
+                const imgSection = `
+                    <div class="img-placeholder">
+                        <span class="emoji-big">${imgIcon}</span>
+                        <span class="zh">${imgDescZh || '示意圖'}</span>
+                        <span class="en" style="display:none;">${imgDescEn || 'diagram'}</span>
+                    </div>
+                `;
+                return `
+                    <div class="card ${typeClass}">
+                        <h3><span>${icon}</span> <span class="zh">${titleZh}</span><span class="en" style="display:none;">${titleEn}</span></h3>
+                        <div class="zh">${contentZh}</div>
+                        <div class="en" style="display:none;">${contentEn}</div>
+                        ${eqSection}
+                        ${imgSection}
+                    </div>
+                `;
+            };
+
+            const commonHeader = (zh, en) => `<span class="zh">${zh}</span><span class="en" style="display:none;">${en}</span>`;
+
+            // 根據章節回傳卡片陣列 (grid 會自動排列)
+            if (chapter === 'ch5') {
+                return `
+                    <div class="chapter-grid">
+                        ${makeCard('原子結構', 'Atomic Structure', 'concept', '⚛️', 
+                            '<p>原子由原子核(質子+中子)及電子組成。質子正電，中子中性，電子負電。原子序Z=質子數，質量數A=質子+中子。</p><p>同位素：同元素(相同Z)不同中子數。</p>', 
+                            '<p>Atoms consist of nucleus (protons+neutrons) and electrons. Proton +, neutron 0, electron -. Atomic number Z = protons, mass number A = protons+neutrons.</p><p>Isotopes: same element (same Z) different neutrons.</p>',
+                            'Z = 質子數 ; A = Z + n', 'Z = proton number ; A = Z + n', '⚛️', '原子核模型', 'nucleus model')}
+                        ${makeCard('電子排佈', 'Electron arrangement', 'equation', '🔮',
+                            '<p>電子層：2n²規則。第一層2，第二層8，第三層18... 但首20號元素按2,8,8,2填充。例如 Na (11): 2,8,1</p>',
+                            '<p>Electron shells: 2n² rule. 1st=2, 2nd=8, 3rd=18... For first 20 elements: 2,8,8,2 filling. e.g. Na (11): 2,8,1</p>',
+                            'K(2) L(8) M(8) ...', 'K(2) L(8) M(8) ...', '🔬', '波耳模型', 'Bohr model')}
+                        ${makeCard('趣味·原子大小', 'Fun·Atom size', 'funfact', '🤯',
+                            '<p>原子直徑約0.1nm。若把原子放大到乒乓球大，乒乓球就會變得像地球一樣大！</p>',
+                            '<p>Atom diam. ~0.1nm. If atom were table-tennis ball, that ball would be as big as Earth!</p>',
+                            '', '', '🌍⚪', '乒乓球比地球', 'pingpong vs Earth')}
+                    </div>
+                `;
+            }
+            if (chapter === 'ch6') {
+                return `
+                    <div class="chapter-grid">
+                        ${makeCard('周期表結構', 'Periodic Table', 'concept', '📋',
+                            '<p>元素按原子序排列。横行=周期(電子層數)，縱行=族(最外層電子數)。同族化學性質相似。</p><p>第1族(鹼金屬)、第17族(鹵素)、第18族(貴氣體)</p>',
+                            '<p>Elements by atomic number. Rows = periods (electron shells), columns = groups (valence electrons). Same group similar properties.</p><p>Group1 alkali, Group17 halogen, Group18 noble gas</p>',
+                            '', '', '📊', '周期表彩圖', 'colored PT')}
+                        ${makeCard('族趨勢', 'Group trends', 'equation', '📈',
+                            '<p>鹼金屬活性▲往下(易失e)。鹵素活性▼往下(得e能力降)。</p>',
+                            '<p>Alkali metals reactivity ▲ down (lose e easier). Halogens reactivity ▼ down (gain e ability drops).</p>',
+                            'Li < Na < K (活性增) ; F > Cl > Br (活性降)', 'Li < Na < K (reactive up); F > Cl > Br (reactive down)', '⚡', '趨勢圖', 'trend graph')}
+                        ${makeCard('元素分類', 'Element groups', 'funfact', '🎨',
+                            '<p>金屬(左)、非金屬(右)、類金屬(樓梯旁 e.g. Si, Ge)。石墨導電但非金屬！</p>',
+                            '<p>Metals (left), nonmetals (right), metalloids (staircase e.g. Si, Ge). Graphite conducts but is nonmetal!</p>',
+                            '', '', '🔌', '石墨結構', 'graphite')}
+                    </div>
+                `;
+            }
+            if (chapter === 'ch7') {
+                return `
+                    <div class="chapter-grid">
+                        ${makeCard('金屬鍵', 'Metallic bond', 'concept', '⚙️',
+                            '<p>金屬原子釋出最外層電子形成「離域電子海」，陽離子浸在電子海中，靜電引力=金屬鍵。可導電、延展性。</p>',
+                            '<p>Metal atoms release outer e⁻ into "sea of delocalized electrons", cations immersed, electrostatic = metallic bond. Conductivity, malleability.</p>',
+                            'Na → Na⁺ + e⁻ (離域)', 'Na → Na⁺ + e⁻ (delocalized)', '⚡', '電子海模型', 'electron sea')}
+                        ${makeCard('離子鍵', 'Ionic bond', 'equation', '⚡',
+                            '<p>金屬(失e⁻) + 非金屬(得e⁻) → 離子。例如 Na + Cl → Na⁺ + Cl⁻，靠靜電吸引形成離子化合物(NaCl)。</p>',
+                            '<p>Metal (loses e⁻) + nonmetal (gains e⁻) → ions. e.g. Na + Cl → Na⁺ + Cl⁻, electrostatic attraction forms ionic compound (NaCl).</p>',
+                            'Na⁺ + Cl⁻ → NaCl 晶格', 'Na⁺ + Cl⁻ → NaCl lattice', '🧂', '食鹽結構', 'salt crystal')}
+                        ${makeCard('離子顏色', 'Ion colors', 'funfact', '🌈',
+                            '<p>過渡金屬離子常有色：Cu²⁺藍、Fe²⁺淺綠、Fe³⁺棕、MnO₄⁻紫。主族離子大多無色。</p>',
+                            '<p>Transition metal ions often colored: Cu²⁺ blue, Fe²⁺ pale green, Fe³⁺ brown, MnO₄⁻ purple. Main group ions mostly colorless.</p>',
+                            '', '', '🎨', '試管顏色', 'test tube colors')}
+                    </div>
+                `;
+            }
+            if (chapter === 'ch8') {
+                return `
+                    <div class="chapter-grid">
+                        ${makeCard('共價鍵', 'Covalent bond', 'concept', '🔗',
+                            '<p>非金屬原子共用電子對，每個原子滿足八隅體(氫2)。單鍵(Cl₂)、雙鍵(O₂)、三鍵(N₂)。</p>',
+                            '<p>Nonmetal atoms share electron pairs, each atom completes octet (H duplet). Single bond (Cl₂), double (O₂), triple (N₂).</p>',
+                            'H· + ·H → H:H', 'H· + ·H → H:H', '⚛️', '電子共用', 'sharing pair')}
+                        ${makeCard('配位共價鍵', 'Coordinate bond', 'equation', '🎯',
+                            '<p>共用電子對由同一原子提供。例：NH₃ + H⁺ → NH₄⁺ (箭頭指向接受體)。</p>',
+                            '<p>Shared pair both from one atom. e.g. NH₃ + H⁺ → NH₄⁺ (arrow points to acceptor).</p>',
+                            'H₃N: + H⁺ → [H₃N→H]⁺', 'H₃N: + H⁺ → [H₃N→H]⁺', '🧲', '配位鍵圖示', 'coordinate bond')}
+                        ${makeCard('分子形狀趣聞', 'Molecular shapes', 'funfact', '🧊',
+                            '<p>水分子H₂O彎曲形(104.5°)，因為氧有兩對孤電子對互斥。甲烷正四面體。</p>',
+                            '<p>Water H₂O bent (104.5°), due to two lone pairs repel. Methane tetrahedral.</p>',
+                            '', '', '💧', '水模型', 'water model')}
+                    </div>
+                `;
+            }
+            if (chapter === 'ch9') {
+                return `
+                    <div class="chapter-grid">
+                        ${makeCard('四大結構', 'Four structures', 'concept', '🏗️',
+                            '<p>①巨型金屬(金屬) ②巨型離子(NaCl) ③簡單分子(CO₂,I₂) ④巨型共價(金剛石,SiO₂)</p>',
+                            '<p>①giant metallic ②giant ionic (NaCl) ③simple molecular (CO₂,I₂) ④giant covalent (diamond,SiO₂)</p>',
+                            '', '', '🏛️', '結構圖示', 'structures')}
+                        ${makeCard('性質 vs 結構', 'Properties vs structure', 'equation', '⚖️',
+                            '<p>高熔點：巨型結構(離子/共價/金屬)。導電：金屬(電子海)，離子熔融/溶液導電。不導電：簡單分子(除石墨)。</p>',
+                            '<p>High m.p.: giant (ionic/covalent/metallic). Conduct: metallic (electron sea), ionic molten/aq. Non-conduct: simple molecular (except graphite).</p>',
+                            '', '', '⚡', '導電性比較', 'conductivity')}
+                        ${makeCard('鑽石與石墨', 'Diamond vs Graphite', 'funfact', '💎',
+                            '<p>都是碳，鑽石堅硬(四面體)，石墨柔軟(層狀，層間滑動)。石墨導電(離域電子層內)。</p>',
+                            '<p>Both carbon: diamond hard (tetrahedral), graphite soft (layers slide). Graphite conducts (delocalized e⁻ within layer).</p>',
+                            '', '', '✏️', '鉛筆芯', 'pencil lead')}
+                    </div>
+                `;
+            }
+            if (chapter === 'ch10') {
+                return `
+                    <div class="chapter-grid">
+                        ${makeCard('金屬存在形式', 'Metal existence', 'concept', '🌍',
+                            '<p>不活潑金屬(金、鉑)以游離態存在；活潑金屬以化合物(氧化物、硫化物)存在於礦石。例如赤鐵礦Fe₂O₃，鋁土礦Al₂O₃。</p>',
+                            '<p>Unreactive metals (Au, Pt) exist native; reactive metals as compounds (oxides, sulphides) in ores. Haematite Fe₂O₃, bauxite Al₂O₃.</p>',
+                            'Fe₂O₃ (赤鐵礦)', 'Fe₂O₃ (haematite)', '⛰️', '礦石', 'ores')}
+                        ${makeCard('提取方法', 'Extraction methods', 'equation', '🔥',
+                            '<p>① 熱分解 (Hg, Ag) ② 碳還原 (Zn, Fe, Pb) ③ 電解 (K, Na, Ca, Al)</p>',
+                            '<p>① thermal decomposition (Hg,Ag) ② carbon reduction (Zn,Fe,Pb) ③ electrolysis (K,Na,Ca,Al)</p>',
+                            '2Al₂O₃ → 4Al + 3O₂ (電解)', '2Al₂O₃ → 4Al + 3O₂ (electrolysis)', '⚡', '電解鋁', 'aluminium electrolysis')}
+                        ${makeCard('環保小知識', 'Green metal', 'funfact', '♻️',
+                            '<p>回收鋁節省95%能源，減少採礦破壞。每人回收一個鋁罐=節省看3小時電視的電量！</p>',
+                            '<p>Recycling Al saves 95% energy, reduces mining damage. One can saves energy = 3h TV.</p>',
+                            '', '', '🥤', '鋁罐回收', 'can recycle')}
+                    </div>
+                `;
+            }
+            if (chapter === 'ch11') {
+                return `
+                    <div class="chapter-grid">
+                        ${makeCard('金屬活性序', 'Reactivity Series', 'concept', '📜',
+                            '<p>K>Na>Ca>Mg>Al>Zn>Fe>Pb>Cu>Ag>Au (越左越活潑，易失電子)。</p>',
+                            '<p>K>Na>Ca>Mg>Al>Zn>Fe>Pb>Cu>Ag>Au (left more reactive, lose e⁻ easily).</p>',
+                            '2K + 2H₂O → 2KOH + H₂', '2K + 2H₂O → 2KOH + H₂', '⚡', '鉀與水', 'K + water')}
+                        ${makeCard('置換反應', 'Displacement', 'equation', '🔄',
+                            '<p>較活潑金屬可把較不活潑金屬從其鹽溶液置換出來：Zn + CuSO₄ → ZnSO₄ + Cu</p>',
+                            '<p>More reactive metal displaces less reactive from salt: Zn + CuSO₄ → ZnSO₄ + Cu</p>',
+                            'Zn + Cu²⁺ → Zn²⁺ + Cu', 'Zn + Cu²⁺ → Zn²⁺ + Cu', '🧪', '藍色變淺', 'blue fades')}
+                        ${makeCard('鐵與蒸汽', 'Iron & steam', 'funfact', '💨',
+                            '<p>3Fe + 4H₂O(g) → Fe₃O₄ + 4H₂ (高溫)。鐵不如鎂活潑，需蒸汽才反應。</p>',
+                            '<p>3Fe + 4H₂O(g) → Fe₃O₄ + 4H₂ (high temp). Iron less reactive than Mg, needs steam.</p>',
+                            '', '', '🔥', '紅熱鐵', 'red hot iron')}
+                    </div>
+                `;
+            }
+            if (chapter === 'ch12') {
+                return `
+                    <div class="chapter-grid">
+                        ${makeCard('摩爾與質量', 'Mole & mass', 'concept', '⚖️',
+                            '<p>1 mol = 6.02×10²³ 粒子。質量(g) = 摩爾數 × 摩爾質量。莫耳質量 = 相對原子/分子質量 (g/mol)</p>',
+                            '<p>1 mol = 6.02×10²³ particles. Mass(g) = moles × molar mass. Molar mass = relative atomic/molecular mass (g/mol)</p>',
+                            'n = m / M', 'n = m / M', '⚖️', '天平', 'balance')}
+                        ${makeCard('化學計量', 'Stoichiometry', 'equation', '🧮',
+                            '<p>平衡方程係數=摩爾比。例：2H₂ + O₂ → 2H₂O ⇒ 2 mol H₂ 需 1 mol O₂ 生成 2 mol H₂O</p>',
+                            '<p>Coefficients = mole ratio. 2H₂ + O₂ → 2H₂O ⇒ 2 mol H₂ need 1 mol O₂ produce 2 mol H₂O.</p>',
+                            '2:1:2 摩爾比', '2:1:2 mole ratio', '📐', '計量關係', 'ratio')}
+                        ${makeCard('限量試劑', 'Limiting reagent', 'funfact', '⏳',
+                            '<p>最先耗盡的反應物決定產量。例：3 mol H₂ + 1 mol O₂ → O₂耗盡後剩餘H₂，產物H₂O由O₂決定。</p>',
+                            '<p>Reactant first used up limits product. 3 mol H₂ + 1 mol O₂ → O₂ limits, leftover H₂, H₂O amount set by O₂.</p>',
+                            '', '', '🧪', '滴定', 'titration')}
+                    </div>
+                `;
+            }
+            // fallback
+            return '<div class="chapter-grid">章節準備中</div>';
+        }
+
+        function renderCurrentChapter() {
+            const container = document.getElementById('chapterContent');
+            container.innerHTML = getChapterContent(currentChapter);
+            // 重新應用語言顯示 (因為新插入的 .zh .en 須重新隱藏)
+            setLanguage(currentLang);
+        }
+
+        // 初始渲染
+        renderCurrentChapter();
+
+        // 保留 setLanguage 給切換用 (已經定義)
+    })();
+</script>
+
+<!-- 自適應調整 -->
+<style>
+    @media (max-width: 700px) {
+        .header h1 { font-size: 1.3rem; }
+        .content-pane { padding: 20px 16px; }
+        .card h3 { font-size: 1.5rem; }
+    }
+    .card .en, .card .zh { display: block; } /* 確保初始zh顯示 */
+    [data-lang="en"] .card .zh, [data-lang="zh"] .card .en {
+        display: none !important;
+    }
+    [data-lang="zh"] .card .zh, [data-lang="en"] .card .en {
+        display: block !important;
+    }
+    .chem-example { font-size: 1.2rem; background: #ffffffb0; }
+    .img-placeholder i { font-style: normal; }
+</style>
+</body>
+</html>
